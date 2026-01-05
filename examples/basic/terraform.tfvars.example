@@ -1,0 +1,36 @@
+# =============================================================================
+# Example Configuration
+# =============================================================================
+#
+# Copy this file to terraform.tfvars and fill in your values
+#
+# cp terraform.tfvars.example terraform.tfvars
+#
+# =============================================================================
+
+# AWS Region (must be us-east-1 for billing metrics)
+aws_region = "us-east-1"
+
+# Your Amplify App ID
+# Find this in: Amplify Console -> Your App -> App Settings -> General
+amplify_app_id = "d1a2b3c4d5e6f7"
+
+# A friendly name for your app
+amplify_app_name = "my-awesome-app"
+
+# Branches to delete when cost threshold is exceeded
+# WARNING: These branches will be DELETED when the alarm triggers
+# Consider excluding production branches
+branch_names = [
+  "dev",
+  "staging",
+  "feature-branch"
+]
+
+# Cost threshold in USD
+# Alarm triggers when AWS Amplify service costs exceed this amount
+cost_threshold = 50
+
+# Enable or disable the alarm
+# Set to false for testing without actual alarm triggers
+enable_alarm = true
