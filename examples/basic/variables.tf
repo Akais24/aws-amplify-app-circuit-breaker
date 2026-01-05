@@ -3,9 +3,17 @@
 # =============================================================================
 
 variable "aws_region" {
-  description = "AWS region (must be us-east-1 for billing metrics)"
+  description = "AWS region for Circuit Breaker resources (must be us-east-1 for billing metrics)"
   type        = string
   default     = "us-east-1"
+}
+
+variable "amplify_app_region" {
+  description = "AWS region where your Amplify app is deployed (can be different from Circuit Breaker region)"
+  type        = string
+  default     = "us-east-1"
+
+  # Example: "ap-northeast-2" for Seoul, "eu-west-1" for Ireland
 }
 
 variable "amplify_app_id" {

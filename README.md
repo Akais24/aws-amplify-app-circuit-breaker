@@ -20,6 +20,8 @@ AWS Amplify 앱의 비용이 설정된 임계값을 초과할 때 자동으로 �
 
 ### 아키텍처
 
+#### 기본 아키텍처 (Same Region)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    CloudWatch Billing                        │
@@ -51,6 +53,34 @@ AWS Amplify 앱의 비용이 설정된 임계값을 초과할 때 자동으로 �
 │         amplify:DeleteBranch                                 │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+#### Cross-Region 아키텍처
+
+```
+┌───────────────────────────────┐    ┌───────────────────────────────┐
+│   us-east-1 (필수)            │    │   ap-northeast-2 (예시)       │
+│   Circuit Breaker Resources   │    │   Amplify App Region          │
+├───────────────────────────────┤    ├───────────────────────────────┤
+│                               │    │                               │
+│  CloudWatch Billing (Global)  │    │                               │
+│           ↓                   │    │                               │
+│  CloudWatch Alarm             │    │                               │
+│           ↓                   │    │                               │
+│  SNS Topic                    │    │                               │
+│           ↓                   │    │                               │
+│  Lambda Function  ────────────┼───→│  Amplify App                  │
+│  (Cross-Region Call)          │    │    └─ Branch: dev             │
+│                               │    │    └─ Branch: staging          │
+│  CloudWatch Logs              │    │                               │
+│                               │    │                               │
+└───────────────────────────────┘    └───────────────────────────────┘
+```
+
+**특징:**
+- CloudWatch Billing Alarm은 **us-east-1**에서만 작동 (AWS 제약)
+- Amplify 앱은 **어떤 리전에든** 배포 가능
+- Lambda가 Cross-Region API 호출로 브랜치 삭제
+- 모든 리전의 Amplify 비용이 합산되어 모니터링됨
 
 ## 사전 준비사항
 
@@ -88,11 +118,12 @@ module "amplify_circuit_breaker" {
   source = "github.com/yourusername/aws-amplify-app-circuit-breaker"
 
   # AWS 설정
-  aws_region = "us-east-1"  # Billing metrics를 위해 us-east-1 필수
+  aws_region = "us-east-1"  # Circuit Breaker resources (must be us-east-1)
 
   # Amplify 앱 정보
-  amplify_app_id   = "d1a2b3c4d5e6f7"
-  amplify_app_name = "my-awesome-app"
+  amplify_app_id     = "d1a2b3c4d5e6f7"
+  amplify_app_name   = "my-awesome-app"
+  amplify_app_region = "us-east-1"  # Amplify 앱이 배포된 리전
 
   # 삭제할 브랜치 목록
   branch_names = [
@@ -112,6 +143,25 @@ module "amplify_circuit_breaker" {
 }
 ```
 
+### Cross-Region 사용 (Amplify 앱이 다른 리전에 있을 때)
+
+```hcl
+module "amplify_circuit_breaker" {
+  source = "github.com/yourusername/aws-amplify-app-circuit-breaker"
+
+  # Circuit Breaker는 us-east-1 (필수)
+  aws_region = "us-east-1"
+
+  # Amplify 앱은 다른 리전 (예: 서울)
+  amplify_app_id     = "d1a2b3c4d5e6f7"
+  amplify_app_name   = "my-seoul-app"
+  amplify_app_region = "ap-northeast-2"  # 서울 리전
+
+  branch_names    = ["dev", "staging"]
+  cost_threshold  = 50
+}
+```
+
 ### Amplify App ID 확인 방법
 
 1. [AWS Amplify Console](https://console.aws.amazon.com/amplify/)로 이동
@@ -125,7 +175,8 @@ module "amplify_circuit_breaker" {
 
 | 변수 | 설명 | 타입 | 기본값 | 필수 |
 |------|------|------|--------|------|
-| `aws_region` | AWS 리전 | `string` | `us-east-1` | 아니오 |
+| `aws_region` | Circuit Breaker 리소스 리전 (us-east-1 필수) | `string` | `us-east-1` | 아니오 |
+| `amplify_app_region` | Amplify 앱이 배포된 리전 | `string` | `us-east-1` | 아니오 |
 | `amplify_app_id` | Amplify 앱 ID | `string` | - | **예** |
 | `amplify_app_name` | Amplify 앱 이름 (태깅용) | `string` | - | **예** |
 | `branch_names` | 삭제할 브랜치 목록 | `list(string)` | - | **예** |

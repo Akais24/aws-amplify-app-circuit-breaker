@@ -8,8 +8,12 @@
 #
 # =============================================================================
 
-# AWS Region (must be us-east-1 for billing metrics)
+# AWS Region for Circuit Breaker resources (must be us-east-1 for billing metrics)
 aws_region = "us-east-1"
+
+# AWS Region where your Amplify app is deployed
+# Can be different from aws_region (e.g., "ap-northeast-2" for Seoul)
+amplify_app_region = "us-east-1"
 
 # Your Amplify App ID
 # Find this in: Amplify Console -> Your App -> App Settings -> General

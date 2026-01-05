@@ -44,8 +44,9 @@ module "amplify_circuit_breaker" {
   aws_region = var.aws_region
 
   # Amplify App Configuration
-  amplify_app_id   = var.amplify_app_id
-  amplify_app_name = var.amplify_app_name
+  amplify_app_id     = var.amplify_app_id
+  amplify_app_name   = var.amplify_app_name
+  amplify_app_region = var.amplify_app_region  # Can be different from aws_region
 
   # Branches to delete when alarm triggers
   # List all branches that should be deleted to stop costs

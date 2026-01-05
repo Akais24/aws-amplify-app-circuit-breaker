@@ -1,7 +1,18 @@
 variable "aws_region" {
-  description = "AWS region where resources will be created"
+  description = "AWS region where Circuit Breaker resources will be created (must be us-east-1 for billing metrics)"
   type        = string
   default     = "us-east-1"
+}
+
+variable "amplify_app_region" {
+  description = "AWS region where the Amplify app is deployed (can be different from Circuit Breaker region)"
+  type        = string
+  default     = "us-east-1"
+
+  validation {
+    condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9]{1}$", var.amplify_app_region))
+    error_message = "Must be a valid AWS region (e.g., us-east-1, ap-northeast-2, eu-west-1)"
+  }
 }
 
 variable "amplify_app_id" {

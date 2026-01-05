@@ -225,14 +225,14 @@ resource "aws_iam_policy" "lambda_amplify_access" {
           "amplify:GetBranch",
           "amplify:DeleteBranch"
         ]
-        Resource = "arn:aws:amplify:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:apps/${var.amplify_app_id}/branches/*"
+        Resource = "arn:aws:amplify:${var.amplify_app_region}:${data.aws_caller_identity.current.account_id}:apps/${var.amplify_app_id}/branches/*"
       },
       {
         Effect = "Allow"
         Action = [
           "amplify:ListBranches"
         ]
-        Resource = "arn:aws:amplify:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:apps/${var.amplify_app_id}"
+        Resource = "arn:aws:amplify:${var.amplify_app_region}:${data.aws_caller_identity.current.account_id}:apps/${var.amplify_app_id}"
       }
     ]
   })
